@@ -61,6 +61,7 @@ fn main() {
         .qt_module("Quick")
         .files(["src/bridge.rs"])
         .cpp_file("cpp/input.cpp")
+        .cpp_file("cpp/netcache.cpp")
         .build();
 
     println!("cargo:rerun-if-changed=cpp");

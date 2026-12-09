@@ -162,8 +162,8 @@ FocusScope {
         blurEnabled: true
         blur: 1.0
         blurMax: 64
-        saturation: 0.15
-        brightness: -0.45
+        saturation: 0.45
+        brightness: -0.4
         opacity: 0.85
     }
     // Scrim keeps text contrast independent of artwork brightness.
@@ -254,22 +254,25 @@ FocusScope {
             Rectangle {
                 opacity: root.chromeOpacity
                 Behavior on opacity { NumberAnimation { duration: Theme.motion.fadeLong * 2 } }
-                height: Theme.dp(48)
+                height: Theme.dp(52)
                 width: statusRow.implicitWidth + Theme.space.xxl
                 radius: height / 2
-                color: Theme.alpha(Theme.primaryContainer, 0.85)
+                color: Theme.alpha(Theme.surfaceContainerHighest, 0.55)
+                border.width: Math.max(1, Theme.dp(1))
+                border.color: Theme.alpha(Theme.surfaceContent, 0.12)
                 Row {
                     id: statusRow
                     anchors.centerIn: parent
                     spacing: Theme.space.s
-                    Equalizer { visible: Backend.isPlaying; size: Theme.dp(22); color: Theme.primaryContainerContent; anchors.verticalCenter: parent.verticalCenter }
-                    LoadingIndicator { visible: root.loading; running: visible; size: Theme.dp(26); color: Theme.primaryContainerContent; anchors.verticalCenter: parent.verticalCenter }
+                    Equalizer { visible: Backend.isPlaying; size: Theme.dp(22); color: Theme.tertiary; anchors.verticalCenter: parent.verticalCenter }
+                    Icon { visible: !Backend.isPlaying && !root.loading; name: "pause"; size: Theme.dp(22); color: Theme.surfaceContentVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LoadingIndicator { visible: root.loading; running: visible; size: Theme.dp(26); color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.loading ? qsTr("Loading")
                             : Backend.isPlaying ? qsTr("Playing on %1").arg(Backend.deviceName || "Bigify")
                             : qsTr("Paused")
-                        color: Theme.primaryContainerContent
+                        color: Theme.surfaceContent
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.type.labelMedium
                         font.weight: Font.Bold
@@ -291,7 +294,7 @@ FocusScope {
                 id: lyricsView
                 visible: root.lyricsOpen
                 width: parent.width
-                height: Math.max(Theme.dp(240), content.height - Theme.dp(650))
+                height: Math.max(Theme.dp(240), content.height - Theme.dp(760))
                 lyrics: root.lyrics
                 status: root.lyricsStatus
                 message: root.lyricsMessage
@@ -306,83 +309,100 @@ FocusScope {
                 color: Theme.surfaceContent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.type.displayMedium
-                font.weight: Font.Bold
+                font.weight: Theme.weightDisplay
+                font.letterSpacing: -Theme.dp(1)
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                lineHeight: 1.05
+                lineHeight: 1.0
             }
             Text {
                 width: parent.width
                 visible: text !== "" && !root.lyricsOpen
                 text: Backend.trackArtists
-                color: Theme.surfaceContent
+                color: Theme.primary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.type.headlineSmall
-                font.weight: Font.Medium
+                font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
-            Text {
+            Row {
                 width: parent.width
-                visible: text !== "" && !root.lyricsOpen
-                text: Backend.trackAlbum
-                color: Theme.surfaceContentVariant
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.type.titleMedium
-                elide: Text.ElideRight
+                visible: Backend.trackAlbum !== "" && !root.lyricsOpen
+                spacing: Theme.space.s
+                Icon { name: "album"; size: Theme.dp(26); color: Theme.surfaceContentVariant; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - Theme.dp(26) - parent.spacing
+                    text: Backend.trackAlbum
+                    color: Theme.surfaceContentVariant
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.type.titleMedium
+                    elide: Text.ElideRight
+                }
             }
 
             Item { width: 1; height: Theme.space.xl }
 
-            // Progress — only when the engine reported a duration.
-            Column {
+            // Progress — only when the engine reported a duration. Elapsed
+            // and total time sit on either side of the wave.
+            Item {
                 width: parent.width
-                spacing: Theme.space.s
+                height: progress.height + seekHint.height + Theme.space.s
                 visible: Backend.durationMs > 0
+                Text {
+                    id: elapsed
+                    width: Theme.dp(92)
+                    anchors.verticalCenter: progress.verticalCenter
+                    text: clock.format(clock.position)
+                    color: Theme.surfaceContent
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.type.labelLarge
+                    font.weight: Font.Bold
+                    font.features: { "tnum": 1 }
+                }
                 WavyProgress {
                     id: progress
-                    width: parent.width
+                    anchors { left: elapsed.right; right: total.left; leftMargin: Theme.space.s; rightMargin: Theme.space.l }
                     value: clock.fraction
                     playing: Backend.isPlaying
                     onSeekRequested: delta => Backend.seek(Math.max(0, Math.min(Backend.durationMs - 1000, clock.position + delta)))
                     KeyNavigation.down: playPause
                     KeyNavigation.up: lyricsView.visible && lyricsView.activeFocusOnTab ? lyricsView : null
                 }
-                Item {
-                    width: parent.width
-                    height: Theme.dp(32)
-                    Text {
-                        text: clock.format(clock.position)
-                        color: Theme.surfaceContentVariant
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.type.labelLarge
-                        font.features: { "tnum": 1 }
-                    }
-                    ButtonHint {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        visible: progress.activeFocus
-                        action: "seek"
-                        label: root.isPending("seek") ? qsTr("Seeking…") : qsTr("Seek 10 s")
-                    }
-                    Text {
-                        anchors.right: parent.right
-                        text: clock.format(Backend.durationMs)
-                        color: Theme.surfaceContentVariant
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.type.labelLarge
-                        font.features: { "tnum": 1 }
-                    }
+                Text {
+                    id: total
+                    anchors { right: parent.right; verticalCenter: progress.verticalCenter }
+                    text: clock.format(Backend.durationMs)
+                    color: Theme.surfaceContentVariant
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.type.labelLarge
+                    font.features: { "tnum": 1 }
+                }
+                ButtonHint {
+                    id: seekHint
+                    anchors { top: progress.bottom; topMargin: Theme.space.s; horizontalCenter: progress.horizontalCenter }
+                    opacity: progress.activeFocus ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.motion.fade } }
+                    action: "seek"
+                    label: root.isPending("seek") ? qsTr("Seeking…") : qsTr("Seek 10 s")
                 }
             }
 
-            Item { width: 1; height: Theme.space.l }
-
-            // Transport
-            Row {
-                id: transport
-                spacing: Theme.space.xxl
+            // Transport, on a glass dock
+            Rectangle {
+                width: transport.implicitWidth + Theme.space.xl * 2
+                height: transport.implicitHeight + Theme.space.l * 2
+                radius: height / 2
+                color: Theme.alpha(Theme.surfaceContainerHigh, 0.5)
+                border.width: Math.max(1, Theme.dp(1))
+                border.color: Theme.alpha(Theme.surfaceContent, 0.10)
                 opacity: root.chromeOpacity
                 Behavior on opacity { NumberAnimation { duration: Theme.motion.fadeLong * 2 } }
+            Row {
+                id: transport
+                anchors.centerIn: parent
+                spacing: Theme.space.xl
                 IconButton {
                     id: shuffleButton
                     anchors.verticalCenter: parent.verticalCenter
@@ -446,12 +466,12 @@ FocusScope {
                     KeyNavigation.down: lyricsButton
                 }
             }
+            }
 
-            Item { width: 1; height: Theme.space.l }
+            Item { width: 1; height: Theme.space.s }
 
-            // Secondary: like, queue and lyrics. Volume has no on-screen control
-            // (like Spotify's TV app): the device's volume keys, Ctrl+Up/Down or
-            // the phone change it, and the volume indicator shows the result.
+            // Secondary: like, queue and lyrics. There is no volume control:
+            // loudness follows the system volume.
             Row {
                 spacing: Theme.space.xl
                 opacity: root.chromeOpacity

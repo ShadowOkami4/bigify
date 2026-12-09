@@ -121,7 +121,7 @@ FocusScope {
 
     Keys.onUpPressed: moveFocus(-1)
     Keys.onDownPressed: moveFocus(1)
-    Keys.onRightPressed: if (destinations[currentIndex]) root.enterContent(destinations[currentIndex].id)
+    Keys.onRightPressed: event => { if (!event.isAutoRepeat && destinations[currentIndex]) root.enterContent(destinations[currentIndex].id) }
     Keys.onReturnPressed: if (destinations[currentIndex]) root.enterContent(destinations[currentIndex].id)
     Keys.onEnterPressed: if (destinations[currentIndex]) root.enterContent(destinations[currentIndex].id)
 }

@@ -49,8 +49,10 @@ through MPRIS (`org.mpris.MediaPlayer2.Bigify`). Try it with
 - **Rail → content.** Moving focus over Home, Search, Library or Settings
   switches the section immediately, as on a TV. **Right** or **A** moves
   into the content. "Playing" opens only on Right/A.
-- **Content → rail.** Pressing **Left** at the start of a row (or in a
-  column without a left neighbour) returns to the rail.
+- **Content → rail.** Pressing **Left** at the start of any row returns
+  to the rail, including from deep inside a grid (grids stop at row
+  edges instead of wrapping). Holding Left scrolls back through a row
+  and stops at its first item; press Left again to reach the rail.
 - **Rows and grids.** Arrows move within a row. Up and Down move between
   rows, and each row remembers its position when you come back.
 - **Back (B / Esc)** closes the topmost layer in this order: queue, Now

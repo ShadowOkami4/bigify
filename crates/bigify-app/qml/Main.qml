@@ -25,6 +25,17 @@ Window {
     title: "Bigify"
     color: Theme.surface
 
+    // Startup timing: the log line marks when the first frame is on screen.
+    property bool firstFrameShown: false
+    Connections {
+        target: window
+        enabled: !window.firstFrameShown
+        function onFrameSwapped() {
+            window.firstFrameShown = true
+            console.info("first frame on screen")
+        }
+    }
+
     Binding { target: Theme; property: "windowHeight"; value: window.height }
     Binding { target: Theme; property: "windowWidth"; value: window.width }
 
@@ -278,7 +289,10 @@ Window {
                 Keys.onUpPressed: pages.forceActiveFocus()
             }
 
-            Keys.onLeftPressed: rail.forceActiveFocus()
+            // Only a fresh press crosses into the rail: holding Left to scroll
+            // back through a shelf stops at its first card instead of
+            // overshooting into the sidebar.
+            Keys.onLeftPressed: event => { if (!event.isAutoRepeat) rail.forceActiveFocus() }
         }
 
         NowPlayingScreen {
@@ -386,10 +400,7 @@ Window {
             target: Backend
             function onLibraryAccessChanged() {
                 const status = JSON.parse(Backend.libraryAccess).status
-                if (status === "connected" && app.libraryStatus !== "connected") {
-                    home.reload()
-                    library.reload()
-                }
+                if (status === "connected" && app.libraryStatus !== "connected") app.reloadData()
                 app.libraryStatus = status
             }
         }
@@ -401,11 +412,19 @@ Window {
                 if (Backend.authState === "connected") {
                     const first = !app.everConnected
                     app.everConnected = true
-                    home.reload()
-                    library.reload()
+                    app.reloadData()
                     if (first) pages.forceActiveFocus()
                 }
             }
+        }
+
+        // Connecting and library access arrive back to back at startup;
+        // one coalesced reload instead of fetching everything twice.
+        function reloadData() { reloadTimer.restart() }
+        Timer {
+            id: reloadTimer
+            interval: 120
+            onTriggered: { home.reload(); library.reload() }
         }
 
         // Unconfirmed requests are reported after a timeout; ticks only

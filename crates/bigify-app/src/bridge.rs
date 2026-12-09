@@ -42,6 +42,14 @@ pub mod qobject {
         fn install_input_mode_filter(target: Pin<&mut QObject>);
     }
 
+    unsafe extern "C++" {
+        include!("cxx-qt-lib/qqmlengine.h");
+        type QQmlEngine = cxx_qt_lib::QQmlEngine;
+        include!("bigify/cpp/netcache.h");
+        #[cxx_name = "bigifyInstallNetworkCache"]
+        fn install_network_cache(engine: Pin<&mut QQmlEngine>, dir: &QString);
+    }
+
     #[auto_cxx_name]
     extern "RustQt" {
         #[qobject]
@@ -269,6 +277,28 @@ fn wall_ms() -> f64 {
         .unwrap_or(0.0)
 }
 
+/// Last Home response, shown instantly on the next launch.
+fn home_cache_file() -> std::path::PathBuf {
+    paths::cache_dir().join("home.json")
+}
+
+/// Written off the GUI thread; a failed write only costs the instant Home.
+fn save_home_cache(text: String) {
+    std::thread::spawn(move || {
+        let file = home_cache_file();
+        if let Some(dir) = file.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let tmp = file.with_extension("json.tmp");
+        if std::fs::write(&tmp, text)
+            .and_then(|_| std::fs::rename(&tmp, &file))
+            .is_err()
+        {
+            log::debug!("could not cache Home");
+        }
+    });
+}
+
 fn json<T: serde::Serialize>(value: &T) -> QString {
     QString::from(
         serde_json::to_string(value)
@@ -429,6 +459,15 @@ impl cxx_qt::Initialize for qobject::Backend {
                 sink,
             )
         });
+
+        // Show the last Home right away while the session connects; the
+        // fresh copy replaces it once Spotify answers.
+        if !preview && paths::state_dir().join("credentials.json").exists() {
+            if let Ok(cached) = std::fs::read_to_string(home_cache_file()) {
+                let qt = self.qt_thread();
+                let _ = qt.queue(move |obj| obj.home_loaded(QString::from(cached.as_str())));
+            }
+        }
 
         #[cfg(all(feature = "mpris", target_os = "linux"))]
         let mpris = (!preview)
@@ -709,7 +748,11 @@ impl qobject::Backend {
                 }
                 self.as_mut().refresh_palette();
             }
-            Event::Home(Ok(sections)) => self.home_loaded(json(&sections)),
+            Event::Home(Ok(sections)) => {
+                let text = json(&sections);
+                save_home_cache(text.to_string());
+                self.home_loaded(text)
+            }
             Event::Home(Err(e)) => {
                 self.home_failed(error_kind(&e), QString::from(e.message.as_str()))
             }
@@ -827,6 +870,7 @@ impl qobject::Backend {
     }
 
     pub fn sign_out(self: Pin<&mut Self>) {
+        let _ = std::fs::remove_file(home_cache_file());
         send(Command::SignOut);
     }
 

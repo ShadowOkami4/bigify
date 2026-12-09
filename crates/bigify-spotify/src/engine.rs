@@ -76,6 +76,9 @@ const OAUTH_DONE_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Bigify<
 <h1>Signed in. You can return to Bigify.</h1></body>";
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
+/// A track still loading after this long is treated as stuck (librespot
+/// occasionally never finishes fetching a file); playback moves on.
+const STUCK_LOADING: Duration = Duration::from_secs(25);
 const MAX_BACKOFF_SECS: u64 = 30;
 
 type SpircTask = Pin<Box<dyn Future<Output = ()>>>;
@@ -100,6 +103,11 @@ pub struct Engine {
     oauth: Option<oneshot::Receiver<Result<Credentials, String>>>,
     /// True while the local player holds a track (we are the active device).
     locally_active: Arc<AtomicBool>,
+    /// Track the local player started loading, and when, until it plays,
+    /// pauses or stops. Watched by the health check.
+    loading_since: Arc<Mutex<Option<(String, Instant)>>>,
+    /// Track already skipped by the stuck-loading watchdog (once per track).
+    stuck_skipped: Option<String>,
     artist_cursors: Arc<Mutex<HashMap<u32, String>>>,
     palettes: Arc<Mutex<PaletteCache>>,
     /// Library access through the user's own Spotify app.
@@ -156,6 +164,8 @@ impl Engine {
             connected: false,
             connect_at: None,
             reconnect_attempt: 0,
+            loading_since: Arc::new(Mutex::new(None)),
+            stuck_skipped: None,
             oauth: None,
             locally_active: Arc::new(AtomicBool::new(false)),
             artist_cursors: Arc::default(),
@@ -209,13 +219,28 @@ impl Engine {
         let mut channel = self.player.get_player_event_channel();
         let sink = self.sink.clone();
         let active = self.locally_active.clone();
+        let loading = self.loading_since.clone();
         tokio::spawn(async move {
             while let Some(event) = channel.recv().await {
                 match &event {
-                    PlayerEvent::Loading { .. }
-                    | PlayerEvent::Playing { .. }
-                    | PlayerEvent::Paused { .. } => active.store(true, Ordering::Relaxed),
-                    PlayerEvent::Stopped { .. } => active.store(false, Ordering::Relaxed),
+                    PlayerEvent::Loading { track_id, .. } => {
+                        active.store(true, Ordering::Relaxed);
+                        let uri = track_id.to_uri().unwrap_or_default();
+                        let mut slot = loading.lock().unwrap_or_else(|e| e.into_inner());
+                        if slot.as_ref().is_none_or(|(u, _)| *u != uri) {
+                            *slot = Some((uri, Instant::now()));
+                        }
+                    }
+                    PlayerEvent::Playing { .. } | PlayerEvent::Paused { .. } => {
+                        active.store(true, Ordering::Relaxed);
+                        *loading.lock().unwrap_or_else(|e| e.into_inner()) = None;
+                    }
+                    PlayerEvent::Stopped { .. } | PlayerEvent::Unavailable { .. } => {
+                        if matches!(event, PlayerEvent::Stopped { .. }) {
+                            active.store(false, Ordering::Relaxed);
+                        }
+                        *loading.lock().unwrap_or_else(|e| e.into_inner()) = None;
+                    }
                     _ => {}
                 }
                 if let Some(update) = player_events::map(&event) {
@@ -304,16 +329,7 @@ impl Engine {
                     self.schedule_reconnect();
                 },
                 _ = health.tick() => {
-                    if self.player.is_invalid() {
-                        log::error!("audio player stopped; recreating it");
-                        self.player = Self::make_player(&self.settings, &self.session, &self.mixer);
-                        self.spawn_player_events();
-                        self.fail("Audio output stopped unexpectedly and was restarted");
-                        if self.connected {
-                            self.teardown_connection().await;
-                            self.connect_at = Some(Instant::now());
-                        }
-                    }
+                    self.check_health().await;
                 }
             }
         }
@@ -324,6 +340,54 @@ impl Engine {
         self.teardown_connection().await;
         if let Some(discovery) = self.discovery.take() {
             let _ = tokio::time::timeout(Duration::from_secs(2), discovery.shutdown()).await;
+        }
+    }
+
+    /// Periodic self-checks for failure modes librespot doesn't report:
+    /// a dead audio player, a session that dropped without ending Spirc,
+    /// and a track stuck loading forever.
+    async fn check_health(&mut self) {
+        if self.player.is_invalid() {
+            log::error!("audio player stopped; recreating it");
+            self.player = Self::make_player(&self.settings, &self.session, &self.mixer);
+            self.spawn_player_events();
+            self.fail("Audio output stopped unexpectedly and was restarted");
+            if self.connected {
+                self.teardown_connection().await;
+                self.connect_at = Some(Instant::now());
+            }
+            return;
+        }
+
+        if self.connected && self.session.is_invalid() {
+            log::warn!("Spotify session dropped; reconnecting");
+            self.teardown_connection().await;
+            self.connected = false;
+            self.reconnect_attempt = 0;
+            self.schedule_reconnect();
+            return;
+        }
+
+        let stuck = {
+            let slot = self.loading_since.lock().unwrap_or_else(|e| e.into_inner());
+            slot.as_ref()
+                .filter(|(_, since)| since.elapsed() >= STUCK_LOADING)
+                .map(|(uri, _)| uri.clone())
+        };
+        if let Some(uri) = stuck {
+            if self.stuck_skipped.as_deref() == Some(uri.as_str()) {
+                return;
+            }
+            log::warn!(
+                "track stuck loading for {}s: {uri}; skipping",
+                STUCK_LOADING.as_secs()
+            );
+            self.stuck_skipped = Some(uri);
+            if let Some(spirc) = self.spirc.as_ref() {
+                if spirc.next().is_ok() {
+                    self.fail("Spotify couldn't load that song, so it was skipped");
+                }
+            }
         }
     }
 
@@ -682,7 +746,9 @@ impl Engine {
             return;
         };
         let result = match cmd {
-            Command::Play => spirc.play(),
+            // After the device went idle Spirc ignores a bare play; take
+            // over playback first so the press isn't silently lost.
+            Command::Play => self.activate_if_needed(spirc).and_then(|_| spirc.play()),
             Command::Pause => spirc.pause(),
             Command::Next => spirc.next(),
             // Spirc plays the queue locally, so skipping n times lands on

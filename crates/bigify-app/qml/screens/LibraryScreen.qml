@@ -180,9 +180,20 @@ FocusScope {
             // would leave nothing focusable.
             onCountChanged: if (currentIndex < 0 && count > 0) currentIndex = 0
             onActiveFocusChanged: if (activeFocus && currentIndex < 0 && count > 0) currentIndex = 0
+            readonly property int perRow: Math.max(1, Math.floor(width / cellWidth))
             Keys.onUpPressed: event => {
-                if (currentIndex < Math.floor(width / cellWidth)) chips.forceActiveFocus()
+                if (currentIndex < perRow) chips.forceActiveFocus()
                 else moveCurrentIndexUp()
+            }
+            // GridView wraps Left/Right into the previous/next row. Stop at
+            // the row edges instead, so Left from the first column of any row
+            // reaches the navigation rail (the key bubbles up to the shell).
+            Keys.onLeftPressed: event => {
+                if (currentIndex % perRow === 0) event.accepted = false
+                else moveCurrentIndexLeft()
+            }
+            Keys.onRightPressed: event => {
+                if (currentIndex % perRow !== perRow - 1 && currentIndex < count - 1) moveCurrentIndexRight()
             }
 
             // A FocusScope, so focus reaches the card inside (with a plain

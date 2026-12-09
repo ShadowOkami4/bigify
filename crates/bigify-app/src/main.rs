@@ -6,6 +6,7 @@ mod input;
 mod logging;
 mod mpris;
 
+use cxx_qt::casting::Upcast;
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
 
 const MAIN_QML: &str = "qrc:/qt/qml/Bigify/qml/Main.qml";
@@ -23,7 +24,12 @@ fn main() {
     }
 
     let mut engine = QQmlApplicationEngine::new();
-    if let Some(engine) = engine.as_mut() {
+    if let Some(mut engine) = engine.as_mut() {
+        let images = bigify_core::paths::cache_dir().join("images");
+        bridge::qobject::install_network_cache(
+            engine.as_mut().upcast_pin(),
+            &QString::from(images.to_string_lossy().as_ref()),
+        );
         engine.load(&QUrl::from(MAIN_QML));
     }
 
