@@ -35,7 +35,7 @@ modules:
       - cargo --offline build --release --locked -p bigify
       - install -Dm755 target/release/bigify /app/bin/bigify
       - install -Dm644 packaging/linux/io.github.ShadowOkami4.bigify.desktop /app/share/applications/io.github.ShadowOkami4.bigify.desktop
-      - install -Dm644 packaging/linux/io.github.ShadowOkami4.bigify.svg /app/share/icons/hicolor/scalable/apps/io.github.ShadowOkami4.bigify.svg
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 packaging/linux/icons/$s.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.ShadowOkami4.bigify.png; done
       - install -Dm644 packaging/linux/io.github.ShadowOkami4.bigify.metainfo.xml /app/share/metainfo/io.github.ShadowOkami4.bigify.metainfo.xml
     sources:
       - type: dir

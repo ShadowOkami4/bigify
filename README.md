@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="packaging/linux/io.github.ShadowOkami4.bigify.svg" alt="Bigify logo" width="128" height="128">
+<img src="packaging/linux/icons/256.png" alt="Bigify logo" width="128" height="128">
 
 # Bigify
 
