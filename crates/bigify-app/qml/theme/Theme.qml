@@ -114,6 +114,33 @@ Item {
 
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
 
+    // ---- Brand (Okami kit, shared/okami.css) -----------------------------
+    // Fixed accents that do not follow artwork: placeholders, the logo, the
+    // ambient glow when nothing plays. Everything else uses the scheme roles.
+    readonly property var brand: ({
+        violet: "#ab73ff",      // primary-container
+        lilac: "#d6baff",       // primary
+        deep: "#563c7c",        // secondary-container
+        night: "#2a1b40",
+        pink: "#ffaed9",        // tertiary
+        magenta: "#e95bb4",     // tertiary-container
+        live: "#73e49a",
+        teal: "#5dd8e2",
+        gold: "#e8c173"
+    })
+    // Gradient pairs for artwork placeholders, picked per item so a grid of
+    // missing covers still reads as distinct, colourful tiles.
+    readonly property var placeholderPairs: [
+        ["#ab73ff", "#563c7c"], ["#e95bb4", "#7a2468"], ["#5dd8e2", "#1f5f73"],
+        ["#e8c173", "#8a5a1c"], ["#73e49a", "#1f6b46"], ["#d6baff", "#6a4aa8"]
+    ]
+    function placeholderFor(key) {
+        let h = 0
+        const s = key || ""
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
+        return placeholderPairs[Math.abs(h) % placeholderPairs.length]
+    }
+
     // ---- Typography ------------------------------------------------------
     // M3 type scale × ~1.4 for viewing distance; nothing below 18 px @1080p.
     readonly property string fontFamily: {
@@ -126,24 +153,24 @@ Item {
     }
 
     readonly property var type: ({
-        displayLarge: theme.dp(88),
-        displayMedium: theme.dp(64),
-        displaySmall: theme.dp(52),
-        headlineLarge: theme.dp(44),
-        headlineMedium: theme.dp(38),
-        headlineSmall: theme.dp(32),
-        titleLarge: theme.dp(30),
-        titleMedium: theme.dp(25),
-        titleSmall: theme.dp(22),
-        bodyLarge: theme.dp(24),
-        bodyMedium: theme.dp(21),
-        labelLarge: theme.dp(22),
-        labelMedium: theme.dp(19),
+        displayLarge: theme.dp(104),
+        displayMedium: theme.dp(76),
+        displaySmall: theme.dp(60),
+        headlineLarge: theme.dp(50),
+        headlineMedium: theme.dp(42),
+        headlineSmall: theme.dp(35),
+        titleLarge: theme.dp(32),
+        titleMedium: theme.dp(27),
+        titleSmall: theme.dp(24),
+        bodyLarge: theme.dp(26),
+        bodyMedium: theme.dp(23),
+        labelLarge: theme.dp(23),
+        labelMedium: theme.dp(20),
         labelSmall: theme.dp(18)
     })
     // Expressive emphasis: display/headline use heavier weights than baseline M3.
-    readonly property int weightDisplay: Font.DemiBold
-    readonly property int weightTitle: Font.DemiBold
+    readonly property int weightDisplay: Font.ExtraBold
+    readonly property int weightTitle: Font.Bold
     readonly property int weightBody: Font.Normal
     readonly property int weightLabel: Font.Medium
 
@@ -200,8 +227,8 @@ Item {
     readonly property var size: ({
         navRail: theme.dp(128),
         navItem: theme.dp(88),
-        card: theme.dp(248),
-        cardLarge: theme.dp(320),
+        card: theme.dp(264),
+        cardLarge: theme.dp(340),
         button: theme.dp(72),
         buttonSmall: theme.dp(60),
         iconButton: theme.dp(80),
@@ -209,7 +236,7 @@ Item {
         icon: theme.dp(32),
         iconLarge: theme.dp(44),
         trackRow: theme.dp(96),
-        miniPlayer: theme.dp(136),
+        miniPlayer: theme.dp(132),
         nowPlayingArt: theme.dp(620)
     })
 }

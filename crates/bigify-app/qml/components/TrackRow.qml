@@ -31,6 +31,30 @@ Item {
         color: root.activeFocus ? Theme.surfaceContainerHighest
              : (root.isCurrent ? Theme.alpha(Theme.primaryContainer, 0.45) : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.motion.fade } }
+        // Brand accent: a gradient bar on the leading edge and a soft primary
+        // wash, for the focused row (and the playing track).
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            opacity: root.activeFocus ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.motion.fade } }
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Theme.alpha(Theme.primaryContainer, 0.55) }
+                GradientStop { position: 0.7; color: "transparent" }
+            }
+        }
+        Rectangle {
+            visible: root.activeFocus || root.isCurrent
+            anchors { left: parent.left; leftMargin: Theme.dp(6); verticalCenter: parent.verticalCenter }
+            width: Theme.dp(6)
+            height: parent.height * 0.5
+            radius: width / 2
+            gradient: Gradient {
+                GradientStop { position: 0; color: Theme.primary }
+                GradientStop { position: 1; color: Theme.tertiary }
+            }
+        }
         FocusRing { shown: root.activeFocus; radius: bg.radius; gap: Theme.dp(2) }
     }
 
@@ -46,6 +70,7 @@ Item {
                 anchors.fill: parent
                 source: root.item.artworkUrl || ""
                 kind: "track"
+                colorKey: root.item.uri || root.item.title || ""
                 radius: Theme.shape.medium
             }
             Text {

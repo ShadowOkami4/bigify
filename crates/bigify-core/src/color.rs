@@ -13,7 +13,7 @@ use serde::Serialize;
 
 /// Bigify's brand seed: an electric violet. Deliberately not Spotify green so
 /// the app never looks like an official Spotify product.
-pub const BRAND_SEED: Rgb = Rgb(0x7C, 0x5C, 0xFF);
+pub const BRAND_SEED: Rgb = Rgb(0xAB, 0x73, 0xFF);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rgb(pub u8, pub u8, pub u8);
@@ -230,9 +230,11 @@ fn dark_roles(seed: Rgb) -> Roles {
     // usable accent and neon artwork does not produce garish UI.
     let accent_c = s.c.clamp(0.09, 0.16);
     let secondary_c = (accent_c * 0.35).max(0.03);
-    let tertiary_h = (h + 60.0).rem_euclid(360.0);
-    let neutral_c = 0.012;
-    let neutral_variant_c = 0.025;
+    // Analogous accent: from the brand violet this lands on the kit's pink.
+    let tertiary_h = (h + 45.0).rem_euclid(360.0);
+    // Tinted surfaces, so the scheme's hue carries into the background.
+    let neutral_c = 0.018;
+    let neutral_variant_c = 0.03;
     let p = |t| color_at_tone(h, accent_c, t);
     let sec = |t| color_at_tone(h, secondary_c, t);
     let ter = |t| color_at_tone(tertiary_h, accent_c * 0.8, t);

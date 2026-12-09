@@ -132,8 +132,8 @@ FocusScope {
     // the design preview has no backend to ask.
     Component.onCompleted: if (Backend.designPreview) SavedState.check([Backend.trackUri])
 
-    // ---- Backdrop: blurred, zoomed artwork, dimmed for legibility --------
-    Rectangle { anchors.fill: parent; color: Theme.surface }
+    // ---- Backdrop: scheme glows, then blurred, zoomed artwork -------------
+    AmbientBackground { anchors.fill: parent; strength: 1.35 }
     Image {
         id: backdropImage
         anchors.fill: parent
@@ -202,6 +202,20 @@ FocusScope {
             height: width
             anchors.verticalCenter: parent.verticalCenter
 
+            // Brand halo: a large cookie in the scheme's colours behind the
+            // cover, turning slowly while music plays (the record spinning).
+            CookieShape {
+                anchors.centerIn: art
+                width: art.width * 1.2
+                height: width
+                shape: "cookie12"
+                colorA: Theme.alpha(Theme.primary, 0.45)
+                colorB: Theme.alpha(Theme.tertiary, 0.25)
+                highlight: false
+                spinning: Backend.isPlaying
+                turnDuration: 40000
+            }
+
             // Soft elevation shadow (MultiEffect; Qt 6.8 has no RectangularShadow).
             Rectangle {
                 anchors.fill: art
@@ -223,6 +237,7 @@ FocusScope {
                 anchors.fill: parent
                 source: Backend.artworkUrl
                 kind: "track"
+                colorKey: Backend.trackUri
                 radius: Theme.shape.extraExtraLarge
                 // Expressive but restrained: the art settles slightly when paused.
                 scale: Theme.reducedMotion ? 1.0 : (!Backend.isPlaying ? 0.94 : (root.immersive ? 1.04 : 1.0))

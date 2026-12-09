@@ -12,13 +12,24 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: qsTr("Now playing: %1 by %2").arg(Backend.trackTitle).arg(Backend.trackArtists)
 
+    // Tinted bar: the container colour, washed with the scheme's primary
+    // container from the artwork side, and a hairline edge.
     Rectangle {
         id: bg
         anchors.fill: parent
         radius: Theme.shape.extraExtraLarge
         color: Theme.surfaceContainerHigh
         border.width: root.activeFocus ? 0 : Math.max(1, Theme.dp(1))
-        border.color: Theme.outlineVariant
+        border.color: Theme.alpha(Theme.surfaceContent, 0.10)
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Theme.alpha(Theme.primaryContainer, 0.75) }
+                GradientStop { position: 0.55; color: Theme.alpha(Theme.primaryContainer, 0.0) }
+            }
+        }
         FocusRing { shown: root.activeFocus; radius: bg.radius }
     }
 
@@ -32,6 +43,7 @@ Item {
         radius: Theme.shape.extraLarge
         source: Backend.artworkUrl
         kind: "track"
+        colorKey: Backend.trackUri
     }
 
     Column {
@@ -78,14 +90,18 @@ Item {
                 id: track
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - elapsed.width - total.width - parent.spacing * 2
-                height: Theme.dp(6)
+                height: Theme.dp(8)
                 radius: height / 2
-                color: Theme.alpha(Theme.surfaceContent, 0.18)
+                color: Theme.alpha(Theme.surfaceContent, 0.16)
                 Rectangle {
                     height: parent.height
                     radius: parent.radius
                     width: Math.max(height, parent.width * clock.fraction)
-                    color: Theme.primary
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Theme.primary }
+                        GradientStop { position: 1; color: Theme.tertiary }
+                    }
                 }
             }
             Text {
@@ -104,27 +120,14 @@ Item {
         id: controls
         anchors { right: parent.right; rightMargin: Theme.space.xxl; verticalCenter: parent.verticalCenter }
         spacing: Theme.space.l
-        Item {
-            width: Theme.dp(64); height: width
+        PlayPauseButton {
             anchors.verticalCenter: parent.verticalCenter
-            Rectangle {
-                anchors.fill: parent
-                radius: Backend.isPlaying ? Theme.shape.large : width / 2
-                color: Theme.primary
-                Behavior on radius { NumberAnimation { duration: Theme.motion.medium; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
-                Icon {
-                    anchors.centerIn: parent
-                    name: Backend.isPlaying ? "pause" : "play"
-                    size: Theme.dp(30)
-                    color: Theme.primaryContent
-                }
-            }
-            LoadingIndicator {
-                anchors.centerIn: parent
-                size: Theme.dp(78)
-                running: visible
-                visible: /\b(play|pause|load|next|previous)\b/.test(Backend.pending)
-            }
+            size: Theme.dp(76)
+            activeFocusOnTab: false
+            playing: Backend.isPlaying
+            spin: false
+            pendingRequest: /\b(play|pause|load|next|previous)\b/.test(Backend.pending)
+            onClicked: Backend.togglePlay()
         }
         Row {
             anchors.verticalCenter: parent.verticalCenter

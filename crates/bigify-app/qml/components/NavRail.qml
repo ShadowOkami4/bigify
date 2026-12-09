@@ -75,15 +75,26 @@ FocusScope {
                 height: Theme.dp(52)
                 width: navItem.selected ? Theme.dp(88) : Theme.dp(56)
                 radius: height / 2
-                color: navItem.selected ? Theme.secondaryContainer
-                     : (navItem.activeFocus ? Theme.alpha(Theme.surfaceContent, Theme.stateFocus) : "transparent")
+                color: navItem.activeFocus && !navItem.selected ? Theme.alpha(Theme.surfaceContent, Theme.stateFocus) : "transparent"
                 Behavior on width { NumberAnimation { duration: Theme.motion.medium; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
                 Behavior on color { ColorAnimation { duration: Theme.motion.fade } }
+                // Selected: the brand gradient pill (primary → tertiary).
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    opacity: navItem.selected ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.motion.fade } }
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Theme.primary }
+                        GradientStop { position: 1; color: Theme.tertiary }
+                    }
+                }
                 Icon {
                     anchors.centerIn: parent
                     name: navItem.modelData.icon
                     size: Theme.dp(32)
-                    color: navItem.selected ? Theme.secondaryContainerContent : Theme.surfaceContentVariant
+                    color: navItem.selected ? Theme.primaryContent : Theme.surfaceContentVariant
                 }
                 FocusRing { shown: navItem.activeFocus; radius: indicator.radius; gap: Theme.dp(3) }
             }

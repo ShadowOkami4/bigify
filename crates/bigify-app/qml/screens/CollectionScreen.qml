@@ -57,6 +57,7 @@ FocusScope {
             width: Theme.dp(360); height: width
             source: root.shown.artworkUrl || ""
             kind: root.shown.kind || "album"
+            colorKey: root.shown.uri || root.shown.title || ""
             radius: Theme.shape.extraLargeIncreased
         }
         Column {

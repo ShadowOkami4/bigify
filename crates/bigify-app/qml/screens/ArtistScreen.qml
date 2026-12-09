@@ -93,7 +93,8 @@ FocusScope {
                         id: portrait
                         x: Theme.safeH
                         width: Theme.dp(300); height: width
-                        circular: true
+                        shape: "cookie12"
+                        colorKey: root.shown.uri || ""
                         kind: "artist"
                         source: root.shown.artworkUrl || ""
                     }

@@ -16,6 +16,10 @@ Item {
     // square when a toggle is checked).
     property real cornerRadius: -1
     property string accessibleName: icon
+    // When set (a Shapes.qml name), the container is drawn as that brand
+    // shape with the primary → tertiary gradient instead of a rectangle.
+    property string brandShape: ""
+    property bool brandSpin: false
     signal clicked()
 
     implicitWidth: size
@@ -49,11 +53,24 @@ Item {
         anchors.fill: parent
         radius: root.cornerRadius >= 0 ? root.cornerRadius
               : (root.toggle && root.checked ? root.size * 0.3 : width / 2)
-        color: root.containerColor
+        color: root.brandShape !== "" ? "transparent" : root.containerColor
         scale: root.pressed ? 0.92 : (root.activeFocus ? Theme.focusScale : 1.0)
         Behavior on radius { NumberAnimation { duration: Theme.motion.medium; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
         Behavior on scale { NumberAnimation { duration: Theme.motion.quick; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
         Behavior on color { ColorAnimation { duration: Theme.motion.fade } }
+
+        CookieShape {
+            anchors.fill: parent
+            shape: root.brandShape || "cookie9"
+            colorA: Theme.primary
+            colorB: Theme.tertiary
+            spinning: root.brandSpin
+            opacity: root.brandShape !== "" ? 1 : 0
+            visible: opacity > 0
+            scale: root.brandShape !== "" ? 1 : 0.85
+            Behavior on opacity { NumberAnimation { duration: Theme.motion.medium } }
+            Behavior on scale { NumberAnimation { duration: Theme.motion.medium; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
+        }
 
         // State layer
         Rectangle {

@@ -192,14 +192,7 @@ Window {
         }
 
         // ---- Background + ambient tint ---------------------------------------
-        Rectangle { anchors.fill: parent; color: Theme.surface }
-        Rectangle {
-            anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Theme.alpha(Theme.primaryContainer, 0.28) }
-                GradientStop { position: 0.45; color: Theme.alpha(Theme.surface, 0) }
-            }
-        }
+        AmbientBackground { anchors.fill: parent }
 
         NavRail {
             id: rail

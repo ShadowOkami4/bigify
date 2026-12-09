@@ -2,7 +2,7 @@ import QtQuick
 import Bigify
 
 // Artwork card for albums, playlists, artists and tracks. Focus lifts the
-// card (scale + ring) and brightens the title; artists use circular art.
+// card (scale + ring) and pops a play badge; artists use the brand cookie.
 Item {
     id: root
     property var item: ({})
@@ -33,23 +33,41 @@ Item {
             height: width
             source: root.item.artworkUrl || ""
             kind: root.item.kind || "album"
-            circular: root.isArtist
+            shape: root.isArtist ? "cookie12" : ""
+            colorKey: root.item.uri || root.item.title || ""
             radius: Theme.shape.extraLarge
         }
 
-        // Now-playing badge
-        Rectangle {
-            visible: root.playing
+        // Badge on the cover: a cookie with the equalizer while this item
+        // plays; a play cookie that pops in when the card is focused. Built
+        // only once needed (and kept while it fades out), so a grid of cards
+        // costs no hidden shapes.
+        Loader {
+            id: badge
+            active: root.playing || root.activeFocus || (badge.item !== null && badge.item.opacity > 0)
             anchors { right: art.right; bottom: art.bottom; margins: Theme.space.m }
-            width: Theme.dp(52); height: width; radius: width / 2
-            color: Theme.primary
-            Equalizer { anchors.centerIn: parent; color: Theme.primaryContent; size: Theme.dp(26) }
+            width: Theme.dp(64); height: width
+            sourceComponent: Item {
+                readonly property bool show: root.playing || root.activeFocus
+                scale: show ? 1 : 0.4
+                opacity: show ? 1 : 0
+                Behavior on scale { NumberAnimation { duration: Theme.motion.medium; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
+                Behavior on opacity { NumberAnimation { duration: Theme.motion.fade } }
+                CookieShape {
+                    anchors.fill: parent
+                    shape: root.playing ? "cookie9" : "sunny"
+                    colorA: Theme.primary
+                    colorB: Theme.primaryContainer
+                }
+                Equalizer { visible: root.playing; anchors.centerIn: parent; color: Theme.primaryContent; size: Theme.dp(28) }
+                Icon { visible: !root.playing; anchors.centerIn: parent; name: "play"; size: Theme.dp(28); color: Theme.primaryContent }
+            }
         }
 
         FocusRing {
             anchors.fill: art
             shown: root.activeFocus
-            radius: art.effectiveRadius
+            radius: root.isArtist ? art.width / 2 : art.effectiveRadius
         }
     }
 
@@ -58,7 +76,7 @@ Item {
         anchors { top: lift.bottom; topMargin: Theme.space.l; left: parent.left; right: parent.right }
         horizontalAlignment: root.isArtist ? Text.AlignHCenter : Text.AlignLeft
         text: root.item.title || ""
-        color: root.activeFocus ? Theme.surfaceContent : Theme.alpha(Theme.surfaceContent, 0.92)
+        color: root.activeFocus ? Theme.primary : Theme.alpha(Theme.surfaceContent, 0.92)
         font.family: Theme.fontFamily
         font.pixelSize: Theme.type.titleSmall
         font.weight: root.activeFocus ? Font.Bold : Theme.weightTitle

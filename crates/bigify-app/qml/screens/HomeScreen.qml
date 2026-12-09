@@ -131,12 +131,39 @@ FocusScope {
         property var item: ({})
         signal open()
         signal play()
-        height: Theme.dp(380)
+        height: Theme.dp(420)
+        readonly property var pair: Theme.placeholderFor(item ? (item.uri || "") : "")
 
         Rectangle {
+            id: heroCard
             anchors { fill: parent; leftMargin: Theme.safeH; rightMargin: Theme.safeH }
             radius: Theme.shape.extraExtraLarge
             color: Theme.surfaceContainer
+            clip: true
+
+            // The item's colours wash in from the artwork side.
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Theme.alpha(hero.pair[1], 0.9) }
+                    GradientStop { position: 0.55; color: Theme.alpha(hero.pair[1], 0.25) }
+                    GradientStop { position: 1; color: "transparent" }
+                }
+            }
+            // A large brand cookie bleeding off the right edge, turning slowly.
+            CookieShape {
+                // Kept inside the card's height so the rounded corners stay clean.
+                width: parent.height * 0.8
+                height: width
+                x: parent.width - width * 0.6
+                anchors.verticalCenter: parent.verticalCenter
+                shape: "cookie12"
+                colorA: Theme.alpha(Theme.primary, 0.20)
+                colorB: Theme.alpha(Theme.tertiary, 0.06)
+                highlight: false
+            }
 
             Artwork {
                 id: heroArt
@@ -144,7 +171,8 @@ FocusScope {
                 width: height
                 source: hero.item ? (hero.item.artworkUrl || "") : ""
                 kind: hero.item ? hero.item.kind : "album"
-                circular: hero.item && hero.item.kind === "artist"
+                shape: hero.item && hero.item.kind === "artist" ? "cookie12" : ""
+                colorKey: hero.item ? (hero.item.uri || "") : ""
                 radius: Theme.shape.extraLarge
             }
             Column {
@@ -156,7 +184,7 @@ FocusScope {
                 spacing: Theme.space.m
                 Text {
                     text: qsTr("JUMP BACK IN")
-                    color: Theme.primary
+                    color: Theme.tertiary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.type.labelLarge
                     font.weight: Font.Bold
@@ -167,8 +195,9 @@ FocusScope {
                     text: hero.item ? hero.item.title : ""
                     color: Theme.surfaceContent
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.type.displaySmall
-                    font.weight: Font.Bold
+                    font.pixelSize: Theme.type.displayMedium
+                    font.weight: Theme.weightDisplay
+                    lineHeight: 0.95
                     elide: Text.ElideRight
                     maximumLineCount: 2
                     wrapMode: Text.WordWrap

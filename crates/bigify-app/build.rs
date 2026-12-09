@@ -5,6 +5,8 @@ const QML_FILES: &[&str] = &[
     "qml/components/Artwork.qml",
     "qml/components/ButtonHint.qml",
     "qml/components/Chip.qml",
+    "qml/components/CookieShape.qml",
+    "qml/components/AmbientBackground.qml",
     "qml/components/Equalizer.qml",
     "qml/components/FocusRing.qml",
     "qml/components/Icon.qml",
@@ -39,6 +41,7 @@ const QML_FILES: &[&str] = &[
 
 const QML_SINGLETONS: &[&str] = &[
     "qml/theme/Theme.qml",
+    "qml/theme/Shapes.qml",
     "qml/PreviewData.qml",
     "qml/SavedState.qml",
 ];

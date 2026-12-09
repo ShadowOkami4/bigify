@@ -49,6 +49,18 @@ Item {
         Behavior on scale { NumberAnimation { duration: Theme.motion.quick; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
         Behavior on color { ColorAnimation { duration: Theme.motion.fade } }
 
+        // Filled buttons carry the brand gradient (primary → tertiary).
+        Rectangle {
+            visible: root.variant === "filled"
+            anchors.fill: parent
+            radius: parent.radius
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Theme.primary }
+                GradientStop { position: 1; color: Theme.tertiary }
+            }
+        }
+
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
