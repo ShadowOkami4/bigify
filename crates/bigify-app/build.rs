@@ -9,6 +9,7 @@ const QML_FILES: &[&str] = &[
     "qml/components/AmbientBackground.qml",
     "qml/components/Equalizer.qml",
     "qml/components/FocusRing.qml",
+    "qml/components/HintBar.qml",
     "qml/components/Icon.qml",
     "qml/components/IconButton.qml",
     "qml/components/LoadingIndicator.qml",

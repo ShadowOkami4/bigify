@@ -11,45 +11,74 @@ FocusScope {
     readonly property string state_: Backend.authState
     readonly property bool busy: state_ === "starting" || state_ === "connecting"
 
-    Rectangle { anchors.fill: parent; color: Theme.surface }
+    AmbientBackground { anchors.fill: parent; strength: 1.3 }
 
-    // Brand panel
+    // Brand side: the logo floating in a cluster of brand shapes, then the
+    // wordmark and tagline. Everything here is static (no idle repaints).
     Item {
         id: brand
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-        width: parent.width * 0.42
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: Theme.safeV
-            radius: Theme.shape.extraExtraLarge
-            color: Theme.primaryContainer
-            Column {
-                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Theme.dp(72) }
-                spacing: Theme.space.xl
-                Text {
-                    text: "Bigify"
-                    color: Theme.primaryContainerContent
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.type.displayLarge * 1.25
-                    font.weight: Font.Black
-                }
-                Text {
-                    width: parent.width
-                    text: qsTr("Your music, made for the big screen.")
-                    wrapMode: Text.WordWrap
-                    color: Theme.primaryContainerContent
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.type.headlineMedium
-                    font.weight: Font.Medium
-                }
-                Text {
-                    width: parent.width
-                    text: qsTr("Requires Spotify Premium. Bigify is an independent open-source project and is not affiliated with Spotify.")
-                    wrapMode: Text.WordWrap
-                    color: Theme.alpha(Theme.primaryContainerContent, 0.8)
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.type.labelLarge
-                }
+        width: parent.width * 0.44
+
+        Item {
+            id: cluster
+            readonly property real s: Math.min(brand.width * 0.62, brand.height * 0.46)
+            width: s; height: s
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.verticalCenter; bottomMargin: -Theme.dp(24) }
+            CookieShape {
+                width: cluster.s * 0.46; height: width
+                x: -cluster.s * 0.12; y: cluster.s * 0.05
+                shape: "sunny"; highlight: false
+                colorA: Theme.alpha(Theme.tertiary, 0.55); colorB: Theme.alpha(Theme.tertiaryContainer, 0.3)
+            }
+            CookieShape {
+                width: cluster.s * 0.36; height: width
+                x: cluster.s * 0.78; y: cluster.s * 0.62
+                shape: "clover"; highlight: false
+                colorA: Theme.alpha(Theme.primary, 0.5); colorB: Theme.alpha(Theme.primaryContainer, 0.25)
+            }
+            CookieShape {
+                width: cluster.s * 0.2; height: width
+                x: cluster.s * 0.86; y: cluster.s * 0.02
+                shape: "gem"; highlight: false
+                colorA: Theme.alpha(Theme.tertiary, 0.7); colorB: Theme.alpha(Theme.primary, 0.5)
+            }
+            LogoMark {
+                anchors.centerIn: parent
+                size: cluster.s * 0.78
+            }
+        }
+
+        Column {
+            anchors { top: cluster.bottom; topMargin: Theme.space.xxxl; horizontalCenter: parent.horizontalCenter }
+            width: Math.min(brand.width - Theme.safeH * 2, Theme.dp(680))
+            spacing: Theme.space.l
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "Bigify"
+                color: Theme.surfaceContent
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.type.displayLarge
+                font.weight: Font.Black
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Your music, made for the big screen.")
+                wrapMode: Text.WordWrap
+                color: Theme.primary
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.type.headlineSmall
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Requires Spotify Premium. Bigify is an independent open-source project and is not affiliated with Spotify.")
+                wrapMode: Text.WordWrap
+                color: Theme.surfaceContentVariant
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.type.labelMedium
             }
         }
     }
@@ -102,14 +131,17 @@ FocusScope {
                 width: parent.width
                 height: phoneColumn.implicitHeight + Theme.space.xxxl * 2
                 radius: Theme.shape.extraExtraLarge
-                color: Theme.surfaceContainer
+                color: Theme.alpha(Theme.surfaceContainerHigh, 0.85)
+                border.width: Math.max(1, Theme.dp(1))
+                border.color: Theme.alpha(Theme.surfaceContent, 0.10)
                 Row {
                     anchors { fill: parent; margins: Theme.space.xxxl }
                     spacing: Theme.space.xxl
-                    Rectangle {
-                        width: Theme.dp(96); height: width; radius: Theme.shape.extraLarge
-                        color: Theme.secondaryContainer
-                        Icon { anchors.centerIn: parent; name: "phone"; size: Theme.dp(52); color: Theme.secondaryContainerContent }
+                    CookieShape {
+                        width: Theme.dp(96); height: width
+                        shape: "cookie9"
+                        colorA: Theme.primary; colorB: Theme.tertiary
+                        Icon { anchors.centerIn: parent; name: "phone"; size: Theme.dp(46); color: Theme.primaryContent }
                     }
                     Column {
                         id: phoneColumn

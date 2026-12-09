@@ -30,12 +30,20 @@ FocusScope {
             size: Theme.dp(72)
             anchors.horizontalCenter: parent.horizontalCenter
         }
-        Icon {
+        CookieShape {
             visible: root.state_ !== "loading"
-            name: root.icon || (root.state_ === "error" ? "alert" : "info")
-            size: Theme.dp(64)
-            color: root.state_ === "error" ? Theme.error : Theme.surfaceContentVariant
+            width: Theme.dp(150); height: width
             anchors.horizontalCenter: parent.horizontalCenter
+            shape: root.state_ === "error" ? "sunny" : "cookie12"
+            highlight: false
+            colorA: root.state_ === "error" ? Theme.alpha(Theme.error, 0.30) : Theme.alpha(Theme.primary, 0.26)
+            colorB: root.state_ === "error" ? Theme.alpha(Theme.error, 0.12) : Theme.alpha(Theme.tertiary, 0.14)
+            Icon {
+                anchors.centerIn: parent
+                name: root.icon || (root.state_ === "error" ? "alert" : "info")
+                size: Theme.dp(64)
+                color: root.state_ === "error" ? Theme.error : Theme.primary
+            }
         }
         Text {
             width: parent.width

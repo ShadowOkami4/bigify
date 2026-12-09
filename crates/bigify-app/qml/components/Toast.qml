@@ -38,24 +38,33 @@ Item {
     Rectangle {
         id: bubble
         width: parent.width
-        implicitWidth: row.implicitWidth + Theme.space.xxl * 2
-        height: Theme.dp(84)
-        radius: Theme.shape.extraLarge
-        color: Theme.surfaceContent
+        implicitWidth: row.implicitWidth + Theme.space.l + Theme.space.xxl
+        height: Theme.dp(88)
+        radius: height / 2
+        color: Theme.surfaceContainerHighest
+        border.width: Math.max(1, Theme.dp(1))
+        border.color: Theme.alpha(Theme.surfaceContent, 0.14)
         Row {
             id: row
-            anchors.centerIn: parent
+            anchors { left: parent.left; leftMargin: Theme.space.l; verticalCenter: parent.verticalCenter }
             spacing: Theme.space.l
-            Icon {
+            CookieShape {
                 anchors.verticalCenter: parent.verticalCenter
-                name: root.level === "error" ? "alert" : "check"
-                color: Theme.surface
-                size: Theme.dp(30)
+                width: Theme.dp(56); height: width
+                shape: root.level === "error" ? "sunny" : "cookie9"
+                colorA: root.level === "error" ? Theme.error : Theme.primary
+                colorB: root.level === "error" ? Theme.tertiary : Theme.tertiary
+                Icon {
+                    anchors.centerIn: parent
+                    name: root.level === "error" ? "alert" : "check"
+                    color: root.level === "error" ? Theme.errorContent : Theme.primaryContent
+                    size: Theme.dp(28)
+                }
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.current
-                color: Theme.surface
+                color: Theme.surfaceContent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.type.titleSmall
                 font.weight: Font.Medium

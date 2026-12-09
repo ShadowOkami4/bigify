@@ -99,10 +99,20 @@ Item {
             visible: root.control === "toggle"
             width: Theme.dp(92); height: Theme.dp(52); radius: height / 2
             anchors.verticalCenter: parent.verticalCenter
-            color: root.checked ? Theme.primary : Theme.surfaceContainerHighest
+            color: Theme.surfaceContainerHighest
             border.width: root.checked ? 0 : Math.max(1, Theme.dp(2.5))
             border.color: Theme.outline
-            Behavior on color { ColorAnimation { duration: Theme.motion.fade } }
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                opacity: root.checked ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.motion.fade } }
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Theme.primary }
+                    GradientStop { position: 1; color: Theme.tertiary }
+                }
+            }
             Rectangle {
                 width: root.checked ? Theme.dp(38) : Theme.dp(26)
                 height: width; radius: width / 2
@@ -121,31 +131,52 @@ Item {
             }
         }
 
-        Row {
+        // Choice: a value pill with arrows that light up on focus.
+        Rectangle {
             visible: root.control === "choice"
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.space.m
-            Icon { name: "back"; size: Theme.dp(28); color: Theme.surfaceContentVariant; visible: root.activeFocus; anchors.verticalCenter: parent.verticalCenter }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.optionIndex >= 0 ? root.options[root.optionIndex].label : ""
-                color: Theme.primary
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.type.titleSmall
-                font.weight: Font.DemiBold
+            height: Theme.dp(56)
+            width: choiceRow.implicitWidth + Theme.space.l * 2
+            radius: height / 2
+            color: root.activeFocus ? Theme.alpha(Theme.primary, 0.16) : Theme.alpha(Theme.surfaceContent, 0.06)
+            border.width: Math.max(1, Theme.dp(1))
+            border.color: root.activeFocus ? Theme.alpha(Theme.primary, 0.5) : Theme.alpha(Theme.surfaceContent, 0.10)
+            Row {
+                id: choiceRow
+                anchors.centerIn: parent
+                spacing: Theme.space.s
+                Icon { name: "back"; size: Theme.dp(26); color: root.activeFocus ? Theme.primary : Theme.alpha(Theme.surfaceContentVariant, 0.5); anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.optionIndex >= 0 ? root.options[root.optionIndex].label : ""
+                    color: root.activeFocus ? Theme.surfaceContent : Theme.primary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.type.titleSmall
+                    font.weight: Font.Bold
+                }
+                Icon { name: "forward"; size: Theme.dp(26); color: root.activeFocus ? Theme.primary : Theme.alpha(Theme.surfaceContentVariant, 0.5); anchors.verticalCenter: parent.verticalCenter }
             }
-            Icon { name: "forward"; size: Theme.dp(28); color: Theme.surfaceContentVariant; visible: root.activeFocus; anchors.verticalCenter: parent.verticalCenter }
         }
 
-        Text {
-            visible: root.control === "info" || root.control === "action"
+        // Info/status value: a quiet tag.
+        Rectangle {
+            visible: (root.control === "info" || root.control === "action") && valueLabel.text !== ""
             anchors.verticalCenter: parent.verticalCenter
-            text: root.control === "action" ? (root.valueText || "") : root.valueText
-            color: Theme.surfaceContentVariant
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.type.labelLarge
-            elide: Text.ElideMiddle
-            width: Math.min(implicitWidth, Theme.dp(760))
+            height: Theme.dp(48)
+            width: valueLabel.width + Theme.space.l * 2
+            radius: height / 2
+            color: Theme.alpha(Theme.surfaceContent, 0.06)
+            Text {
+                id: valueLabel
+                anchors.centerIn: parent
+                text: root.control === "action" ? (root.valueText || "") : root.valueText
+                color: Theme.surfaceContentVariant
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.type.labelLarge
+                font.weight: Font.DemiBold
+                elide: Text.ElideMiddle
+                width: Math.min(implicitWidth, Theme.dp(760))
+            }
         }
     }
 

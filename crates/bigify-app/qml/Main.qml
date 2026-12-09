@@ -260,6 +260,16 @@ Window {
                 }
             }
 
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: miniPlayer.height + Theme.space.xl * 2.5
+                visible: miniPlayer.visible
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "transparent" }
+                    GradientStop { position: 0.45; color: Theme.alpha(Theme.surface, 0.85) }
+                    GradientStop { position: 1; color: Theme.surface }
+                }
+            }
             MiniPlayer {
                 id: miniPlayer
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Theme.safeH; rightMargin: Theme.safeH; bottomMargin: Theme.space.xl }
@@ -336,10 +346,11 @@ Window {
         Rectangle {
             z: 45
             visible: Backend.designPreview
-            anchors { left: parent.left; bottom: parent.bottom; margins: Theme.space.l }
+            anchors { right: parent.right; top: parent.top; margins: Theme.space.l }
             width: previewText.implicitWidth + Theme.space.xxl
-            height: Theme.dp(44)
+            height: Theme.dp(40)
             radius: height / 2
+            opacity: 0.85
             color: Theme.tertiaryContainer
             Text {
                 id: previewText

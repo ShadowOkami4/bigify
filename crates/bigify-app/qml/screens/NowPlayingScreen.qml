@@ -497,18 +497,19 @@ FocusScope {
         }
     }
 
-    // Button hints (controller glyphs or keyboard keys, whichever is in use)
-    Row {
-        anchors { bottom: parent.bottom; bottomMargin: Theme.dp(22); horizontalCenter: parent.horizontalCenter }
+    // Button legend (controller glyphs or keyboard keys, whichever is in use)
+    HintBar {
+        anchors { bottom: parent.bottom; bottomMargin: Theme.space.xl; horizontalCenter: parent.horizontalCenter }
         visible: root.hasTrack
-        spacing: Theme.space.xxl
         opacity: root.chromeOpacity
         Behavior on opacity { NumberAnimation { duration: Theme.motion.fadeLong * 2 } }
-        ButtonHint { action: "playPause"; label: qsTr("Play/Pause") }
-        ButtonHint { action: "lyrics"; label: root.lyricsOpen ? qsTr("Hide lyrics") : qsTr("Lyrics") }
-        ButtonHint { action: "prevNext"; label: qsTr("Previous/Next") }
-        ButtonHint { action: "skip10"; label: qsTr("−10 s / +10 s") }
-        ButtonHint { action: "upNext"; label: qsTr("Up next") }
-        ButtonHint { action: "back"; label: qsTr("Back") }
+        hints: [
+            { action: "playPause", label: qsTr("Play/Pause") },
+            { action: "lyrics", label: root.lyricsOpen ? qsTr("Hide lyrics") : qsTr("Lyrics") },
+            { action: "prevNext", label: qsTr("Previous/Next") },
+            { action: "skip10", label: qsTr("−10 s / +10 s") },
+            { action: "upNext", label: qsTr("Up next") },
+            { action: "back", label: qsTr("Back") }
+        ]
     }
 }

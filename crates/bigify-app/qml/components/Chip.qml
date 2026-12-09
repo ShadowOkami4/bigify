@@ -19,12 +19,22 @@ Item {
     Rectangle {
         id: bg
         anchors.fill: parent
-        radius: root.selected ? Theme.shape.large : height / 2
-        color: root.selected ? Theme.secondaryContainer : "transparent"
-        border.width: root.selected ? 0 : Math.max(1, Theme.dp(2))
-        border.color: Theme.outlineVariant
+        radius: height / 2
+        color: root.selected ? "transparent" : Theme.alpha(Theme.surfaceContent, 0.06)
+        border.width: root.selected ? 0 : Math.max(1, Theme.dp(1))
+        border.color: Theme.alpha(Theme.surfaceContent, 0.12)
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            opacity: root.selected ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.motion.fade } }
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Theme.primary }
+                GradientStop { position: 1; color: Theme.tertiary }
+            }
+        }
         scale: root.activeFocus ? Theme.focusScale : 1
-        Behavior on radius { NumberAnimation { duration: Theme.motion.medium; easing.type: Easing.OutBack; easing.overshoot: Theme.motion.springOvershoot } }
         Behavior on scale { NumberAnimation { duration: Theme.motion.quick } }
         Behavior on color { ColorAnimation { duration: Theme.motion.fade } }
 
@@ -36,16 +46,16 @@ Item {
                 visible: root.selected || root.icon !== ""
                 name: root.selected ? "check" : root.icon
                 size: Theme.dp(26)
-                color: root.selected ? Theme.secondaryContainerContent : Theme.surfaceContentVariant
+                color: root.selected ? Theme.primaryContent : Theme.surfaceContentVariant
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
                 text: root.text
                 anchors.verticalCenter: parent.verticalCenter
-                color: root.selected ? Theme.secondaryContainerContent : Theme.surfaceContent
+                color: root.selected ? Theme.primaryContent : Theme.surfaceContent
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.type.labelLarge
-                font.weight: Font.DemiBold
+                font.weight: root.selected ? Font.ExtraBold : Font.DemiBold
             }
         }
         FocusRing { shown: root.activeFocus; radius: bg.radius }

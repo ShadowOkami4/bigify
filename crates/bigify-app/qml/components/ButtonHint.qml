@@ -11,12 +11,12 @@ Row {
     id: root
     property string action: ""
     property string label: ""
-    property color textColor: Theme.surfaceContentVariant
+    property color textColor: Theme.alpha(Theme.surfaceContent, 0.86)
 
     readonly property bool gamepad: Backend.inputMode === "gamepad"
     readonly property string family: Backend.controllerFamily
 
-    spacing: Theme.space.s
+    spacing: Theme.space.m
     Accessible.role: Accessible.StaticText
     Accessible.name: label
 
@@ -73,38 +73,53 @@ Row {
         return []
     }
 
-    readonly property int capHeight: Theme.dp(34)
+    readonly property int capHeight: Theme.dp(38)
 
     Row {
         spacing: Theme.space.xs
         anchors.verticalCenter: parent.verticalCenter
         Repeater {
             model: root.glyphs
-            Rectangle {
+            // Controller buttons: solid light discs/pills, like the printed
+            // buttons on the pad. Keyboard keys: keycaps with a bottom edge.
+            Item {
+                id: cap
                 required property var modelData
+                readonly property bool disc: root.gamepad
                 height: root.capHeight
-                width: modelData.round ? height : Math.max(height, capText.implicitWidth + Theme.space.l)
-                radius: modelData.round || root.gamepad ? height / 2 : Theme.shape.small
-                color: Theme.surfaceContainerHighest
-                border.width: Math.max(1, Theme.dp(1.5))
-                border.color: Theme.outlineVariant
-                Text {
-                    id: capText
-                    visible: !parent.modelData.icon
-                    anchors.centerIn: parent
-                    text: parent.modelData.text || ""
-                    color: Theme.surfaceContent
-                    font.family: Theme.fontFamily
-                    font.pixelSize: text.length > 2 ? Theme.dp(15) : Theme.dp(18)
-                    font.weight: Font.Bold
+                width: modelData.round ? height : Math.max(height, capText.implicitWidth + Theme.space.l * 1.4)
+
+                Rectangle {
+                    // Keycap edge
+                    visible: !cap.disc
+                    anchors.fill: parent
+                    radius: cap.modelData.round ? height / 2 : Theme.shape.small + Theme.dp(2)
+                    color: Theme.alpha(Theme.surfaceContent, 0.22)
                 }
-                Icon {
-                    visible: !!parent.modelData.icon
-                    anchors.centerIn: parent
-                    name: parent.modelData.icon || ""
-                    size: Theme.dp(20)
-                    weight: 2.6
-                    color: Theme.surfaceContent
+                Rectangle {
+                    anchors { fill: parent; bottomMargin: cap.disc ? 0 : Theme.dp(3) }
+                    radius: cap.modelData.round || cap.disc ? height / 2 : Theme.shape.small + Theme.dp(2)
+                    color: cap.disc ? Theme.alpha(Theme.surfaceContent, 0.92) : Theme.surfaceContainerHighest
+                    border.width: cap.disc ? 0 : Math.max(1, Theme.dp(1))
+                    border.color: Theme.alpha(Theme.surfaceContent, 0.16)
+                    Text {
+                        id: capText
+                        visible: !cap.modelData.icon
+                        anchors.centerIn: parent
+                        text: cap.modelData.text || ""
+                        color: cap.disc ? Theme.surface : Theme.surfaceContent
+                        font.family: Theme.fontFamily
+                        font.pixelSize: text.length > 2 ? Theme.dp(16) : Theme.dp(20)
+                        font.weight: Font.ExtraBold
+                    }
+                    Icon {
+                        visible: !!cap.modelData.icon
+                        anchors.centerIn: parent
+                        name: cap.modelData.icon || ""
+                        size: Theme.dp(22)
+                        weight: 2.8
+                        color: cap.disc ? Theme.surface : Theme.surfaceContent
+                    }
                 }
             }
         }
@@ -116,6 +131,7 @@ Row {
         text: root.label
         color: root.textColor
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.type.labelSmall
+        font.pixelSize: Theme.type.labelMedium
+        font.weight: Font.Medium
     }
 }

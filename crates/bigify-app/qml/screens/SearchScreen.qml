@@ -105,42 +105,58 @@ FocusScope {
             font.weight: Theme.weightDisplay
         }
 
-        Rectangle {
+        // Query field: a pill that gets a brand-gradient outline while the
+        // keyboard is in use, with the caret right after the text.
+        Item {
             id: field
             width: parent.width
-            height: Theme.dp(88)
-            radius: height / 2
-            color: Theme.surfaceContainerHigh
-            border.width: keyboard.activeFocus ? Theme.dp(3) : 0
-            border.color: Theme.primary
+            height: Theme.dp(96)
             Accessible.role: Accessible.EditableText
             Accessible.name: qsTr("Search query")
-            Row {
-                anchors { left: parent.left; leftMargin: Theme.space.xxl; verticalCenter: parent.verticalCenter }
-                spacing: Theme.space.l
-                Icon { name: "search"; size: Theme.dp(34); color: Theme.surfaceContentVariant; anchors.verticalCenter: parent.verticalCenter }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: field.width - Theme.dp(140)
-                    text: root.query.length > 0 ? root.query : qsTr("Songs, artists, albums")
-                    color: root.query.length > 0 ? Theme.surfaceContent : Theme.surfaceContentVariant
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.type.titleMedium
-                    elide: Text.ElideLeft
+            readonly property bool typing: keyboard.activeFocus
+
+            Rectangle {
+                anchors.fill: parent
+                radius: height / 2
+                opacity: field.typing ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.motion.fade } }
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Theme.primary }
+                    GradientStop { position: 1; color: Theme.tertiary }
                 }
             }
             Rectangle {
-                // Caret
-                visible: keyboard.activeFocus
-                anchors { right: parent.right; rightMargin: Theme.space.xxl; verticalCenter: parent.verticalCenter }
-                width: Theme.dp(3); height: Theme.dp(36)
-                color: Theme.primary
-                SequentialAnimation on opacity {
-                    running: keyboard.activeFocus && !Theme.reducedMotion
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 0; duration: 500 }
-                    NumberAnimation { to: 1; duration: 500 }
+                anchors.fill: parent
+                anchors.margins: field.typing ? Theme.dp(3) : 0
+                radius: height / 2
+                color: Theme.surfaceContainerHigh
+                border.width: field.typing ? 0 : Math.max(1, Theme.dp(1))
+                border.color: Theme.alpha(Theme.surfaceContent, 0.10)
+            }
+            Row {
+                anchors { left: parent.left; leftMargin: Theme.space.xxl; right: parent.right; rightMargin: Theme.space.xxl; verticalCenter: parent.verticalCenter }
+                spacing: Theme.space.l
+                Icon {
+                    name: "search"
+                    size: Theme.dp(36)
+                    color: field.typing ? Theme.primary : Theme.surfaceContentVariant
+                    anchors.verticalCenter: parent.verticalCenter
                 }
+                // Empty field: the caret sits before the placeholder.
+                Caret { visible: field.typing && root.query.length === 0 }
+                Text {
+                    id: queryText
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, field.width - Theme.dp(150))
+                    text: root.query.length > 0 ? root.query : qsTr("Songs, artists, albums")
+                    color: root.query.length > 0 ? Theme.surfaceContent : Theme.surfaceContentVariant
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.type.titleLarge
+                    font.weight: root.query.length > 0 ? Font.Bold : Font.Normal
+                    elide: Text.ElideLeft
+                }
+                Caret { visible: field.typing && root.query.length > 0 }
             }
         }
 
@@ -261,6 +277,19 @@ FocusScope {
                     }
                 }
             }
+        }
+    }
+
+    component Caret: Rectangle {
+        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        width: Theme.dp(4); height: Theme.dp(40)
+        radius: width / 2
+        color: Theme.tertiary
+        SequentialAnimation on opacity {
+            running: keyboard.activeFocus && !Theme.reducedMotion
+            loops: Animation.Infinite
+            NumberAnimation { to: 0; duration: 500 }
+            NumberAnimation { to: 1; duration: 500 }
         }
     }
 }

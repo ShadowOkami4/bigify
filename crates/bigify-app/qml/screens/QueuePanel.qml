@@ -47,6 +47,17 @@ FocusScope {
         x: root.open ? parent.width - width : parent.width
         color: Theme.surfaceContainerLow
         radius: Theme.shape.extraExtraLarge
+        border.width: Math.max(1, Theme.dp(1))
+        border.color: Theme.alpha(Theme.surfaceContent, 0.10)
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            height: Theme.dp(260)
+            radius: parent.radius
+            gradient: Gradient {
+                GradientStop { position: 0; color: Theme.alpha(Theme.primaryContainer, 0.35) }
+                GradientStop { position: 1; color: "transparent" }
+            }
+        }
         Behavior on x { NumberAnimation { duration: Theme.motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.emphasizedDecelerate } }
 
         Text {
