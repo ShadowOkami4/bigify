@@ -68,7 +68,7 @@ taken from the album art.
   <img src="docs/readme/parts/card-browsing.png" alt="Browsing: Home from your own listening, search with a D-pad keyboard, your playlists, albums, artists and Liked Songs." width="49%">
 </p>
 <p align="center">
-  <img src="docs/readme/parts/card-tv.png" alt="Made for the TV: Steam Deck, Xbox, PlayStation and Nintendo controllers, big type, a clear focus ring, colours from the cover art." width="49%">
+  <img src="docs/readme/parts/card-tv.png" alt="Made for the TV: Steam Deck, Linux handhelds and home-theatre PCs, big type, a clear focus ring, colours from the cover art." width="49%">
   <img src="docs/readme/parts/card-light.png" alt="Calm and light: buttons show confirmed state, failures are reported, an idle screen draws nothing, covers are cached on disk." width="49%">
 </p>
 
@@ -95,6 +95,7 @@ taken from the album art.
   Liked Songs.
 
 **Built for the TV**
+- **Linux only.** Runs on Steam Deck, other Linux handhelds and home-theatre PCs.
 - **Controller first.** Steam Deck, Xbox, PlayStation and Nintendo controllers
   are read directly. On-screen hints switch between controller buttons and
   keyboard keys depending on what you last used.
