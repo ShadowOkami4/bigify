@@ -2,6 +2,13 @@
 
 > Preview release. Requires Spotify Premium. Bigify is an independent open-source project, not affiliated with Spotify.
 
+### What's new in 0.1.6
+
+- **New look** in the Okami style: new app icon, violet and pink colours and brand shapes, with a redesigned Now Playing, search keyboard, button legend, sign-in, settings and library.
+- **Controller:** Left from the start of any row now reaches the sidebar, also deep inside the Library grid. Holding Left no longer overshoots into the sidebar.
+- **More reliable:** Bigify reconnects when the Spotify session drops, skips a song that never finishes loading, and Play works again after the device went idle.
+- **Faster start:** Home appears instantly from your last visit, Home and Library load once instead of twice, and cover art is cached on disk.
+
 ### Install on Steam Deck / SteamOS
 
 1. Switch to **Desktop Mode** and download `bigify-…-x86_64.flatpak` below.

@@ -52,6 +52,11 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.6" date="2026-12-10">
+      <description>
+        <p>A new look in the Okami style: new app icon, violet and pink colours, brand shapes, a redesigned Now Playing, search keyboard, button legend, sign-in, settings and library. With a controller, Left from the start of any row now reaches the sidebar, also deep inside the Library grid. Bigify reconnects when the Spotify session drops, skips a song that never finishes loading, and Play works again after the device went idle. Faster start: Home appears instantly from the last visit, Home and Library are loaded once instead of twice, and cover art is cached on disk.</p>
+      </description>
+    </release>
     <release version="0.1.5" date="2026-11-26">
       <description>
         <p>Much louder playback: Bigify now always plays at full level and the system volume (Steam Deck buttons, SteamOS quick settings, TV PC) is the only volume control. The volume slider in the Spotify app is disabled for Bigify.</p>
